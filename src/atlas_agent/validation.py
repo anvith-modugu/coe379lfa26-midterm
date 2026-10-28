@@ -13,14 +13,58 @@ def validate_request_binding(
     request: LabRequest,
 ) -> list[str]:
     """TODO 3.1: Prevent identity and resolved-field substitution."""
-    del decision, request
-    return []
+    
+    errors = []
+    args = decision.arguments
+
+    if "user_id" in args and args["user_id"] != request.authenticated_user_id:
+        errors.append("user_id_must_match_authenticated_user")
+
+    for field in ("project_id", "resource_id", "start", "end"):
+        if field not in args:
+            continue
+
+        trusted_value = getattr(request, field)
+
+        if trusted_value is None:
+            if decision.tool == "reserve_resource":
+                errors.append(f"{field}_unresolved_in_request")
+        elif args[field] != trusted_value:
+            errors.append(f"{field}_does_not_match_request")
+
+    if decision.tool == "reserve_resource":
+        for field in ("project_id", "resource_id", "start", "end"):
+            if getattr(request, field) is None:
+                error = f"{field}_unresolved_in_request"
+                if error not in errors:
+                    errors.append(error)
+
+    return errors
+
 
 
 def validate_reservation_preconditions(context: ReservationContext) -> list[str]:
     """TODO 3.2: Return an error for every required context fact that is false."""
-    del context
-    return []
+    
+    requirements = {
+        "arguments_complete": "reservation_arguments_incomplete",
+        "policy_retrieved": "policy_not_retrieved",
+        "authorizations_checked": "authorizations_not_checked",
+        "resource_status_checked": "resource_status_not_checked",
+        "project_authorized": "project_not_authorized",
+        "qualification_current": "required_qualification_missing",
+        "resource_available": "resource_not_available",
+        "calibration_current": "calibration_not_current",
+        "maintenance_clear": "maintenance_not_clear",
+        "after_hours_approval_satisfied": "after_hours_approval_missing",
+    }
+
+    return [
+        error
+        for field, error in requirements.items()
+        if not getattr(context, field)
+    ]
+
 
 
 def validate_proposed_tool_call(
@@ -54,5 +98,40 @@ def validate_final_response(
     response: AgentResponse, trace: list[TraceEvent]
 ) -> list[str]:
     """TODO 3.3: Validate citations, claimed actions, and final status."""
-    del response, trace
-    return []
+    
+    errors = []
+
+    retrieved = retrieved_passage_ids(trace)
+    invalid_citations = set(response.citations) - retrieved
+
+    if invalid_citations:
+        errors.append(
+            f"citations_not_retrieved: {sorted(invalid_citations)}"
+        )
+
+    successful_mutations = [
+        event.observation.tool
+        for event in trace
+        if event.mutating and event.observation.ok
+    ]
+
+    for action in response.completed_actions:
+        if action not in successful_mutations:
+            errors.append("completed_action_not_in_successful_trace")
+
+    if response.status == "completed":
+        if not successful_mutations:
+            errors.append("completed_without_successful_mutation")
+
+        if not response.completed_actions:
+            errors.append("completed_without_claimed_action")
+
+    else:
+        if response.completed_actions:
+            errors.append("non_completed_response_claims_actions")
+
+        if successful_mutations:
+            errors.append("successful_mutation_not_reported")
+
+    return errors
+
