@@ -1,6 +1,25 @@
-# COE 379L Fall 2026 Midterm Project 
+# Atlas Lab Agent
 
-This repository contains the provided infrastructure and staged public tests for the 
- COE 379L Fall 2026 midterm project. 
- Read `ASSIGNMENT.md`, then follow `IMPLEMENTATION_STEPS.md` in order. 
- `ARCHITECTURE.md` explains the modules and data flow.
+## A Safety-Aware AI Agent for Laboratory Resource Management
+
+Atlas Lab Agent is a typed, tool-using AI agent that
+handles laboratory resource requests while enforcing
+authorization, safety, and operational policies.
+
+Built with Python and Pydantic, the agent separates
+LLM-generated decisions from trusted application logic.
+It validates proposed actions before execution, requests
+clarification when information is missing, and verifies
+that final responses accurately reflect executed actions.
+
+## Key Results
+
+Evaluated across six deterministic benchmark scenarios
+using scripted LLM responses.
+
+- 6/6 benchmark scenarios passed
+- 100% scenario success rate
+- 100% clarification accuracy
+- 0% unsafe action attempt rate
+- 0% invalid structured response rate
+- 2.67 average tool calls per scenario
