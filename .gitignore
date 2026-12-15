@@ -1,0 +1,70 @@
+# Python bytecode and native extensions
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.dylib
+*.pyd
+
+# Virtual environments and local Python configuration
+.venv/
+.venv-*/
+venv/
+venv-*/
+env/
+ENV/
+__pypackages__/
+.python-version
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+.aws/
+.azure/
+.gcloud/
+.ssh/
+credentials.json
+service-account*.json
+service_account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Packaging and build output
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+pip-wheel-metadata/
+*.whl
+
+# Test, coverage, lint, type-checker, and package caches
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+.ruff_cache/
+.mypy_cache/
+.pyre/
+.pytype/
+.hypothesis/
+.cache/
+.uv-cache/
+.ipynb_checkpoints/
+
+# Editor and operating-system files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini

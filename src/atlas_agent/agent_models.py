@@ -1,7 +1,4 @@
-"""Milestone 1: complete the typed decisions described in ASSIGNMENT.md."""
-
-# These imports are intentionally supplied for TODOs 1.1 through 1.3.
-# ruff: noqa: F401
+"""Typed model decisions for tool calls, clarification, and final responses."""
 
 from __future__ import annotations
 
@@ -36,18 +33,15 @@ class ToolCallDecision(DecisionModel):
 
 class ClarificationDecision(DecisionModel):
     kind: Literal["clarification"]
-    # TODO 1.1: Add question: str and missing_fields: list[str].
     question: str
     missing_fields: list[str]
 
 
 class FinalDecision(DecisionModel):
     kind: Literal["final"]
-    # TODO 1.2: Add response: AgentResponse.
     response: AgentResponse
 
 
-# TODO 1.3: Wrap this union in Annotated[..., Field(discriminator="kind")].
 AgentDecision = Annotated[
     ToolCallDecision | ClarificationDecision | FinalDecision,
     Field(discriminator="kind"),

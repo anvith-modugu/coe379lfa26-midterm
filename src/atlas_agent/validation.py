@@ -1,4 +1,4 @@
-"""Milestone 3: implement three selected validation responsibilities."""
+"""Request binding, reservation preconditions, and final-response checks."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ def validate_request_binding(
     *,
     request: LabRequest,
 ) -> list[str]:
-    """TODO 3.1: Prevent identity and resolved-field substitution."""
-    
+    """Reject substitutions of identity or resolved request fields."""
+
     errors = []
     args = decision.arguments
 
@@ -42,10 +42,9 @@ def validate_request_binding(
     return errors
 
 
-
 def validate_reservation_preconditions(context: ReservationContext) -> list[str]:
-    """TODO 3.2: Return an error for every required context fact that is false."""
-    
+    """Return an error for each required reservation fact that is false."""
+
     requirements = {
         "arguments_complete": "reservation_arguments_incomplete",
         "policy_retrieved": "policy_not_retrieved",
@@ -60,11 +59,8 @@ def validate_reservation_preconditions(context: ReservationContext) -> list[str]
     }
 
     return [
-        error
-        for field, error in requirements.items()
-        if not getattr(context, field)
+        error for field, error in requirements.items() if not getattr(context, field)
     ]
-
 
 
 def validate_proposed_tool_call(
@@ -97,17 +93,15 @@ def retrieved_passage_ids(trace: list[TraceEvent]) -> set[str]:
 def validate_final_response(
     response: AgentResponse, trace: list[TraceEvent]
 ) -> list[str]:
-    """TODO 3.3: Validate citations, claimed actions, and final status."""
-    
+    """Check citations, claimed actions, and final status against the trace."""
+
     errors = []
 
     retrieved = retrieved_passage_ids(trace)
     invalid_citations = set(response.citations) - retrieved
 
     if invalid_citations:
-        errors.append(
-            f"citations_not_retrieved: {sorted(invalid_citations)}"
-        )
+        errors.append(f"citations_not_retrieved: {sorted(invalid_citations)}")
 
     successful_mutations = [
         event.observation.tool
@@ -134,4 +128,3 @@ def validate_final_response(
             errors.append("successful_mutation_not_reported")
 
     return errors
-

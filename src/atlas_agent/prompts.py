@@ -1,4 +1,4 @@
-"""Milestone 1: complete the agent's system instructions."""
+"""System instructions and initial messages for a laboratory request."""
 
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ Only report an action as successfully completed after receiving a tool observati
 
 
 def initialize_messages(request: LabRequest) -> list[dict[str, str]]:
+    """Label trusted request fields separately from the original user text."""
     trusted_scope = request.model_dump(exclude={"text"}, exclude_none=True)
     return [
         {"role": "system", "content": SYSTEM_PROMPT},

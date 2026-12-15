@@ -1,13 +1,6 @@
-
-"""Milestone 2: complete the bounded decision–action–observation loop."""
-
-# Ruff suppressions cover names intentionally reserved for the TODOs. Remove
-# this line after completing Milestone 2.
-# ruff: noqa: F401, F821, F841
+"""Bounded decision-action-observation loop."""
 
 from __future__ import annotations
-
-import json
 
 from pydantic import ValidationError
 
@@ -39,12 +32,12 @@ def run_agent(
     environment: ToolEnvironment,
     max_steps: int = 10,
 ) -> AgentRun:
+    """Run bounded model decisions through the action gate and trace checks."""
     messages = initialize_messages(request)
     trace: list[TraceEvent] = []
 
     for step in range(1, max_steps + 1):
         try:
-            # TODO 2.1: Ask llm for one decision validated by DecisionAdapter.
             decision = llm.generate(
                 messages=messages,
                 response_model=DecisionAdapter,
@@ -58,7 +51,6 @@ def run_agent(
             )
 
         if isinstance(decision, ClarificationDecision):
-            # TODO 2.2: Return clarification_required without calling a tool.
             return AgentRun(
                 response=AgentResponse(
                     status="clarification_required",
@@ -69,8 +61,6 @@ def run_agent(
             )
 
         if isinstance(decision, FinalDecision):
-            # TODO 2.3: Validate the final response. Return a failed run if it is
-            # inconsistent; otherwise return the model's final response.
             errors = validate_final_response(decision.response, trace)
 
             if errors:
@@ -91,8 +81,7 @@ def run_agent(
                 "Unsupported decision type.", trace, "invalid_model_decision"
             )
 
-        # TODO 2.4: Call validate_proposed_tool_call. If it returns errors,
-        # create an action_gate_denied observation. Otherwise dispatch the tool.
+        # Denied proposals produce observations without executing the tool.
         errors = validate_proposed_tool_call(
             decision,
             request=request,
@@ -112,8 +101,6 @@ def run_agent(
                 decision.arguments,
             )
 
-        # TODO 2.5: Create and append a TraceEvent. Set mutating by consulting
-        # MUTATING_TOOLS rather than hard-coding one tool name.
         trace.append(
             TraceEvent(
                 step=step,
@@ -123,19 +110,20 @@ def run_agent(
             )
         )
 
-        # TODO 2.6: Append the serialized decision as an assistant message and
-        # the serialized observation as a tool message.
-        messages.append({
-            "role": "assistant",
-            "content": decision.model_dump_json(),
-        })
+        # Give the next model decision the proposal and its actual outcome.
+        messages.append(
+            {
+                "role": "assistant",
+                "content": decision.model_dump_json(),
+            }
+        )
+        messages.append(
+            {
+                "role": "tool",
+                "content": observation.model_dump_json(),
+            }
+        )
 
-        messages.append({
-            "role": "tool",
-            "content": observation.model_dump_json(),
-        })
-
-    # TODO 2.7: Return an explicit maximum_steps_exceeded failure.
     return _failed(
         "Maximum number of agent steps exceeded.",
         trace,
